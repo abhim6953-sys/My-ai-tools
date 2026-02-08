@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hindi AI Motivator</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; text-align: center; background: #eceff1; padding: 20px; }
+        .container { background: white; padding: 30px; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); max-width: 450px; margin: auto; }
+        h2 { color: #6200ea; margin-bottom: 10px; }
+        p.subtitle { color: #666; font-size: 14px; margin-bottom: 25px; }
+        button { background: #6200ea; color: white; border: none; padding: 14px 28px; border-radius: 8px; cursor: pointer; font-size: 16px; font-weight: bold; width: 100%; transition: 0.3s; margin-bottom: 10px; }
+        button:hover { background: #3700b3; transform: translateY(-2px); }
+        #copyBtn { background: #03dac6; color: #000; display: none; }
+        #copyBtn:hover { background: #018786; }
+        #result { margin-top: 25px; padding: 15px; background: #f9f9f9; border-radius: 10px; min-height: 50px; font-size: 18px; color: #333; line-height: 1.6; border-left: 5px solid #6200ea; }
+        .loading { color: #888; font-style: italic; animation: blink 1.5s infinite; }
+        @keyframes blink { 0% { opacity: 0.2; } 50% { opacity: 1; } 100% { opacity: 0.2; } }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>हिंदी AI मोटिवेटर 🚀</h2>
+    <p class="subtitle">अपने Instagram रील्स के लिए विचार जनरेट करें</p>
+    
+    <button onclick="generateQuote()">✨ विचार जनरेट करें</button>
+    <button id="copyBtn" onclick="copyToClipboard()">📋 कॉपी करें</button>
+    
+    <div id="result">यहाँ आपका मोटिवेशनल विचार दिखेगा...</div>
+</div>
+
+<script>
+    async function generateQuote() {
+        const resultDiv = document.getElementById('result');
+        const copyBtn = document.getElementById('copyBtn');
+        
+        resultDiv.innerHTML = '<p class="loading">AI आपके लिए सोच रहा है... 💭</p>';
+        copyBtn.style.display = 'none';
+
+        try {
+            const response = await fetch('https://hindi-ai-backend.onrender.com/generate', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' }
+            });
+
+            const data = await response.json();
+            if (data.result) {
+                resultDiv.innerText = data.result;
+                copyBtn.style.display = 'block';
+            } else {
+                resultDiv.innerHTML = '<span style="color:red;">क्षमा करें, जवाब नहीं मिल पाया।</span>';
+            }
+        } catch (error) {
+            resultDiv.innerHTML = '<span style="color:red;">सर्वर से कनेक्शन नहीं हो पाया।</span>';
+            console.error(error);
+        }
+    }
+
+    function copyToClipboard() {
+        const text = document.getElementById('result').innerText;
+        navigator.clipboard.writeText(text).then(() => {
+            const copyBtn = document.getElementById('copyBtn');
+            copyBtn.innerText = '✅ कॉपी हो गया!';
+            setTimeout(() => { copyBtn.innerText = '📋 कॉपी करें'; }, 2000);
+        });
+    }
+</script>
+
+</body>
+</html>
